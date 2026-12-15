@@ -70,7 +70,32 @@ A web app e a extensão partilham o mesmo motor de análise. Por isso começamos
 
 ## Estado atual
 
-Existe um protótipo funcional, "CV match scorer", que implementa a rubrica de pontuação com upload de CV em PDF e descrição da vaga colada. Serve de base para a Fase 1.
+A primeira versão da Fase 1 está implementada como web app (Next.js): upload do CV (PDF, DOCX, TXT) ou texto colado, descrição da vaga colada, pontuação pela rubrica acima, detalhe por critério, requisitos um a um, pontos fortes, lacunas, palavras-chave em falta e sugestões de melhoria (específicas da vaga e gerais). Interface e análise em PT-PT e EN.
+
+## Como correr
+
+Precisas de Node.js 20 ou mais recente e de uma chave da API da Anthropic.
+
+```bash
+npm install
+cp .env.example .env.local   # e preenche ANTHROPIC_API_KEY
+npm run dev                  # http://localhost:3000
+```
+
+Outros comandos: `npm test` (testes da rubrica, deteção de idioma e extração), `npm run lint` (verificação de tipos), `npm run build`.
+
+## Estrutura
+
+- `src/lib/analysis/`: o motor de análise, partilhado no futuro pela web app e pela extensão.
+  - `rubric.ts`: pesos, regra de teto e cálculo da pontuação. A pontuação é calculada no código, não pelo modelo.
+  - `prompt.ts` e `schema.ts`: instruções e formato estruturado da resposta do modelo.
+  - `analyze.ts`: chamada ao Claude (modelo por omissão `claude-opus-5-5`, configurável com `AFINACV_MODEL`).
+  - `language.ts`: deteção PT/EN; a análise sai na língua da vaga, a não ser que o utilizador escolha outra.
+- `src/lib/extract/`: extração de texto de PDF (unpdf) e DOCX (mammoth).
+- `src/app/api/extract` e `src/app/api/analyze`: endpoints usados pela interface.
+- `src/app/`: interface (página única).
+
+O CV e a vaga não são guardados no servidor; o texto fica no `localStorage` do browser para não se perder ao recarregar.
 
 ## Idiomas
 
